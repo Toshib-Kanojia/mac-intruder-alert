@@ -11,11 +11,17 @@ When someone types a wrong password at your Mac's lock screen, this silently tak
 
 Tapping the notification opens the location in Google Maps.
 
+### Works offline
+
+Taking the photo and location doesn't need internet. Each alert is saved to `captures/pending/` before it's sent. If the Mac is offline, the alert waits there, and the watcher tries again every 20 seconds. As soon as the Mac is back online, it sends the alert, titled **Intruder alert (delayed)**. The alert shows when the attempt happened and where the Mac was then. It also shows where the Mac is *now* (Wi-Fi, location and IP), and the map opens at the current position. Queued alerts survive restarts.
+
+To simulate being offline: `NTFY_SERVER=http://127.0.0.1:9 ./watcher.sh --test` leaves a test alert in the queue, and the running watcher sends it.
+
 ## How it works
 
 | Piece | What it does |
 |---|---|
-| `watcher.sh` | A LaunchAgent that streams the unified log for loginwindow's `INCORRECT password` message, which appears only when the lock screen rejects a typed password. |
+| `watcher.sh` | A LaunchAgent that streams the unified log for loginwindow's `INCORRECT password` message, which appears only when the lock screen rejects a typed password. It queues each alert, then sends it, retrying while the Mac is offline. |
 | `snap.swift` | Takes one photo with the built-in camera. Packaged as a hidden, signed app (`IntruderSnap.app`) and run as its own launchd job, so macOS asks for camera permission for *it* rather than for a shell. |
 | `locate.swift` | Gets the location and Wi-Fi name. Packaged as a hidden app (`IntruderLocate.app`), because Location Services only prompts apps, and macOS reveals the Wi-Fi name only to apps that were opened, not background jobs. |
 | [ntfy.sh](https://ntfy.sh) | Delivers the push notification and photo to your phone. No account needed. |
