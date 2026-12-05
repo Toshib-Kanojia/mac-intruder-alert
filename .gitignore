@@ -1,0 +1,11 @@
+# personal data: photos, location files, logs, your private ntfy topic
+captures/
+config.env
+*.log
+*.err
+
+# build output (install.sh rebuilds these)
+snap
+IntruderLocate.app/
+
+.DS_Store
