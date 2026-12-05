@@ -5,6 +5,7 @@ config.env
 *.err
 
 # build output (install.sh rebuilds these)
+IntruderSnap.app/
 snap
 IntruderLocate.app/
 

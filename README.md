@@ -16,7 +16,7 @@ Tapping the notification opens the location in Google Maps.
 | Piece | What it does |
 |---|---|
 | `watcher.sh` | A LaunchAgent that streams the unified log for loginwindow's `INCORRECT password` message, which appears only when the lock screen rejects a typed password. |
-| `snap.swift` | Takes one photo with the built-in camera. Runs as its own launchd job, so macOS asks for camera permission for *it* rather than for a shell. |
+| `snap.swift` | Takes one photo with the built-in camera. Packaged as a hidden, signed app (`IntruderSnap.app`) and run as its own launchd job, so macOS asks for camera permission for *it* rather than for a shell. |
 | `locate.swift` | Gets the location and Wi-Fi name. Packaged as a hidden app (`IntruderLocate.app`), because Location Services only prompts apps, and macOS reveals the Wi-Fi name only to apps that were opened, not background jobs. |
 | [ntfy.sh](https://ntfy.sh) | Delivers the push notification and photo to your phone. No account needed. |
 | [ipinfo.io](https://ipinfo.io) | Public IP, city and ISP. Used as a fallback location. |
@@ -55,4 +55,8 @@ To remove it: `zsh uninstall.sh`.
 - Failed Touch ID attempts don't trigger it, only typed passwords.
 - It depends on an undocumented loginwindow log message, which a macOS update could change.
 - The camera's green light turns on. That's hardware and can't be disabled.
-- The helpers are signed ad hoc, so macOS can occasionally forget the camera permission. When that happens, the alert says so; unlock and click **Allow**. Signing with an Apple Developer ID fixes this properly.
+- Re-running `install.sh` rebuilds the helpers, so macOS asks for camera and location access again. If an alert ever says camera permission was reset, unlock and click **Allow**.
+
+## Why the helpers are `.app` bundles
+
+An earlier version embedded a bundle ID in a bare `snap` binary and kept an `Info.plist` next to it. macOS's permission system then treated the whole project folder as the app. The folder is unsigned and changes with every photo, so after a while macOS decided the camera permission no longer applied and asked again, but only after you logged back in. So the intruder was never photographed. Packaging each helper as a properly signed `.app` gives it a stable identity.

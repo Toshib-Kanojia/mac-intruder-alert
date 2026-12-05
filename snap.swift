@@ -34,5 +34,7 @@ AVCaptureDevice.requestAccess(for: .video) { ok in
     DispatchQueue.main.async { Grabber.shared.run() }
 }
 extension Grabber { static let shared = Grabber() }
-DispatchQueue.main.asyncAfter(deadline: .now() + 15) { fail("timeout") }
+// first run: leave time to answer the permission prompt
+let firstRun = AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined
+DispatchQueue.main.asyncAfter(deadline: .now() + (firstRun ? 90 : 15)) { fail("timeout") }
 RunLoop.main.run()

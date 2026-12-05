@@ -2,9 +2,14 @@
 set -e
 DIR="${0:A:h}"; cd "$DIR"
 chmod +x watcher.sh uninstall.sh   # web uploads and some unzip tools drop the executable bit
-swiftc -O snap.swift -o snap -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker Info.plist || { echo "Swift build failed. Fix Command Line Tools: sudo rm /Library/Developer/CommandLineTools/usr/include/swift/bridging.modulemap  (or reinstall CLT), then rerun."; exit 1; }
-codesign -s - -f -i com.privacy.intrudersnap snap
-# location helper: a hidden app bundle, because Location Services only prompts for apps
+# Both helpers are hidden, signed .app bundles. A bare binary with an embedded bundle ID makes
+# macOS's permission system (TCC) check the enclosing folder instead. That folder is unsigned and
+# changes with every photo, so camera access silently stops working after a while.
+# camera helper
+mkdir -p IntruderSnap.app/Contents/MacOS && cp Snap-Info.plist IntruderSnap.app/Contents/Info.plist
+swiftc -O snap.swift -o IntruderSnap.app/Contents/MacOS/snap || { echo "Swift build failed. Fix Command Line Tools: sudo rm /Library/Developer/CommandLineTools/usr/include/swift/bridging.modulemap  (or reinstall CLT), then rerun."; exit 1; }
+codesign -s - -f IntruderSnap.app
+# location helper (Location Services also only prompts for apps)
 mkdir -p IntruderLocate.app/Contents/MacOS && cp Locate-Info.plist IntruderLocate.app/Contents/Info.plist
 swiftc -O locate.swift -o IntruderLocate.app/Contents/MacOS/locate
 codesign -s - -f IntruderLocate.app
@@ -18,7 +23,7 @@ cat > $LA/com.privacy.intrudersnap.plist <<P
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>com.privacy.intrudersnap</string>
-  <key>ProgramArguments</key><array><string>$DIR/snap</string><string>$DIR/captures/latest.jpg</string></array>
+  <key>ProgramArguments</key><array><string>$DIR/IntruderSnap.app/Contents/MacOS/snap</string><string>$DIR/captures/latest.jpg</string></array>
   <key>RunAtLoad</key><false/>
   <key>StandardErrorPath</key><string>$DIR/snap.err</string>
 </dict></plist>
